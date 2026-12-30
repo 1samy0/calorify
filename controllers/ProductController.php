@@ -71,7 +71,7 @@ class ProductController
         $products = $this->productModel->getJournalBySpecificDate($userId, $date);
         $meals = $this->productModel->getAllMeals();
 
-        include('views/journal.php');
+        include('views/Journal.php');
     }
 
     public function removeFromJournal()
@@ -189,7 +189,7 @@ public function showMealsForToday()
     $this->ensureAuthenticated();
     $userId = $_SESSION['user']['user_id'];
     $mealsWithProducts = $this->productModel->getMealsWithProductsForToday($userId);
-    include('views/mealsForToday.php');
+    include('views/mealsfortoday.php');
 }
 
 
@@ -266,7 +266,7 @@ public function viewMealsByDate()
 
         $products = $this->productModel->getJournalBySpecificDate($userId, $date);
 
-        include('views/journal.php');
+        include('views/Journal.php');
     }
 
     public function showTodayJournal()
@@ -278,7 +278,7 @@ public function viewMealsByDate()
 
         $products = $this->productModel->getJournalBySpecificDate($userId, $today);
 
-        include('views/journal.php');
+        include('views/Journal.php');
     } 
     public function showIMC()
     {
