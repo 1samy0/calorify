@@ -42,7 +42,7 @@ CREATE TABLE journal (
     product_name VARCHAR(255) NOT NULL,
     meal_id INT DEFAULT NULL,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    date DATE NOT NULL DEFAULT CURDATE(),
+    date DATE NOT NULL DEFAULT (CURDATE()),
     quantity FLOAT NOT NULL DEFAULT 1,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (product_code) REFERENCES openfood(code) ON DELETE CASCADE,
@@ -65,7 +65,7 @@ CREATE TABLE challenges (
     user_id INT NOT NULL,
     type ENUM('calories', 'fruits') NOT NULL,
     target_value INT NOT NULL,
-    start_date DATE NOT NULL DEFAULT CURDATE(),
+    start_date DATE NOT NULL DEFAULT (CURDATE()),
     end_date DATE NOT NULL DEFAULT (CURDATE() + INTERVAL 7 DAY),
     progress INT DEFAULT 0,
     status ENUM('en cours', 'réussi', 'échoué') DEFAULT 'en cours',
@@ -89,7 +89,6 @@ CREATE INDEX idx_user_date ON journal (user_id, date);
 
 
 INSERT INTO openfood (code, product_name, image_url, energy_100g, fat_100g, proteins_100g, carbohydrates_100g, nutriscore_grade, created_at, updated_at) VALUES
-INSERT INTO openfood (code, product_name, image_url, energy_100g, fat_100g, proteins_100g, carbohydrates_100g, nutriscore_grade, created_at, updated_at) VALUES
 (00000000000013, '*/Pomme', 'https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg', 52, 0.2, 0.3, 14, 'B', NOW(), NOW()),
 (1, '*/Banane', 'https://upload.wikimedia.org/wikipedia/commons/4/44/Bananas_white_background.jpg', 89, 0.3, 1.1, 23, 'A', NOW(), NOW()),
 (2, '*/Orange', 'https://upload.wikimedia.org/wikipedia/commons/c/c4/Orange-Fruit-Pieces.jpg', 47, 0.1, 0.9, 12, 'A', NOW(), NOW()),
@@ -101,7 +100,6 @@ INSERT INTO openfood (code, product_name, image_url, energy_100g, fat_100g, prot
 (8, '*/Brocoli', 'https://upload.wikimedia.org/wikipedia/commons/0/03/Broccoli_and_cross_section_edit.jpg', 34, 0.4, 2.8, 7, 'A', NOW(), NOW()),
 (9, '*/Poivron rouge', 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Red_bell_pepper.jpg', 31, 0.3, 1, 6, 'A', NOW(), NOW());
 
-INSERT INTO openfood (code, product_name, image_url, energy_100g, fat_100g, proteins_100g, carbohydrates_100g, nutriscore_grade, created_at, updated_at) VALUES
 INSERT INTO openfood (code, product_name, image_url, energy_100g, fat_100g, proteins_100g, carbohydrates_100g, nutriscore_grade, created_at, updated_at) VALUES
 (10, '*/Épinards', 'https://upload.wikimedia.org/wikipedia/commons/0/0b/Spinacia_oleracea_Spinazie_bloeiend.jpg', 23, 0.4, 2.9, 3.6, 'A', NOW(), NOW()),
 (11, '*/Laitue', 'https://upload.wikimedia.org/wikipedia/commons/6/6f/Lactuca_sativa_var._longifolia_%28aka%29.jpg', 15, 0.2, 1.4, 2.9, 'A', NOW(), NOW()),
@@ -226,11 +224,11 @@ INSERT INTO openfood (code, product_name, image_url, energy_100g, fat_100g, prot
 (126, '*/Safran', 'https://images.sativus.eu/img/safran-et-fleur-du-crocus-sativus.webp', 310, 5.9, 11.4, 65, 'B', NOW(), NOW()),
 (127, '*/Gombo', 'https://static.libertyprim.com/files/familles/gombo-large.jpg?1569271779', 33, 0.2, 1.9, 7.5, 'A', NOW(), NOW()),
 
-(130, '*/Goyave', 'https://cdn.store-factory.com/www.culinaide.com/content/product_1578228s.jpg?v=1597994398', 68, 0.9, 2.6, 14, 'A', NOW(), NOW())
+(130, '*/Goyave', 'https://cdn.store-factory.com/www.culinaide.com/content/product_1578228s.jpg?v=1597994398', 68, 0.9, 2.6, 14, 'A', NOW(), NOW()),
 
-(135, '*/Nectarine', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4iM7apqIS4yjbx5Dr1CldnVu0sr6YFduFkg&s', 44, 0.3, 1.1, 10.5, 'A', NOW(), NOW())
+(135, '*/Nectarine', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4iM7apqIS4yjbx5Dr1CldnVu0sr6YFduFkg&s', 44, 0.3, 1.1, 10.5, 'A', NOW(), NOW()),
 
-(150, "*/Concombre", "https://www.runnersworld.fr/wp-content/uploads/2014/06/Le-Concombre.jpg", 15, 0.1, 0.7, 3.6, "A", NOW(), NOW());
+(151, "*/Concombre", "https://www.runnersworld.fr/wp-content/uploads/2014/06/Le-Concombre.jpg", 15, 0.1, 0.7, 3.6, "A", NOW(), NOW());
 
 UPDATE openfood SET image_url = 'https://www.jaimefruitsetlegumes.ca/wp-content/uploads/2019/08/iStock_000007671231Large-e1565725651658.jpg' WHERE code = 1;
 UPDATE openfood SET image_url = 'https://www.conservation-nature.fr/wp-content/uploads/visuel/fruit/shutterstock_1482501713.jpg' WHERE product_name = '*/Poire';
