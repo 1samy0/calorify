@@ -55,7 +55,9 @@ class AuthController {
 
 
     public function logout() {
-        session_start(); // Assurez-vous que la session est démarrée
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         session_destroy();
         header('Location: index.php?action=login');
     }
