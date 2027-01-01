@@ -1,7 +1,5 @@
-# La pipeline : à chaque push, GitHub lance ces 5 étapes dans l'ordre.
-# Si une étape échoue, les suivantes ne se lancent pas.
-#
-#   1. Lint  ->  2. Tests  ->  3. Qualité  ->  4. Paquet  ->  5. Déploiement
+# À chaque push, GitHub lance ces 5 étapes dans l'ordre.
+# Si une étape échoue, tout s'arrête.
 
 name: Pipeline
 
@@ -9,52 +7,62 @@ on:
   push:
     branches: [main]
 
-env:
-  IMAGE: ghcr.io/samy-bekhti/calorify:latest
-
 jobs:
   lint:
     name: 1. Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - run: find . -name "*.php" | xargs -n1 php -l   # y a-t-il une faute dans le code PHP ?
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+      - name: Vérifier l'écriture du code PHP
+        run: php -l *.php */*.php
 
   tests:
     name: 2. Tests
     needs: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - run: php tests/tests.php         # les calculs sont-ils justes ?
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+      - name: Vérifier les calculs (IMC, conversions)
+        run: php tests/tests.php
 
   qualite:
-    name: 3. Qualité (SonarQube)
+    name: 3. Qualité
     needs: tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - run: bash sonar.sh               # y a-t-il des bugs ou des failles ?
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+      - name: Chercher les bugs et les failles avec SonarQube
+        run: bash sonar.sh
 
   paquet:
-    name: 4. Paquet (GitHub Registry)
+    name: 4. Paquet
     needs: qualite
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      packages: write                    # droit de publier un paquet
+      packages: write
     steps:
-      - uses: actions/checkout@v6
-      - run: docker build -t "$IMAGE" .
-      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - run: docker push "$IMAGE"
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+      - name: Construire l'image Docker
+        run: docker compose build site
+      - name: Se connecter au registre GitHub
+        run: echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u samy-bekhti --password-stdin
+      - name: Publier l'image
+        run: docker compose push site
 
   deploiement:
     name: 5. Déploiement de test
     needs: paquet
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - run: docker compose pull         # télécharge le paquet
-      - run: docker compose up -d --wait # lance le site et sa base de données
-      - run: bash tests/essai-site.sh    # crée un compte et cherche une pomme : ça marche ?
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+      - name: Télécharger l'image
+        run: docker compose pull
+      - name: Lancer le site et sa base de données
+        run: docker compose up -d --wait
+      - name: Créer un compte et chercher une pomme
+        run: bash tests/essai-site.sh
