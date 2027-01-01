@@ -1,57 +1,76 @@
-# Calorify – suivi nutritionnel en PHP (MVC) et MySQL
+# Calorify
 
-Projet de 1re année à l'**ESIEA** (S2, novembre 2024 – janvier 2025), réalisé en équipe de 4.
-**Lauréat du concours de projets de l'école.**
+**Le projet en une phrase :** un site pour chercher un aliment, l'ajouter à sa journée et suivre ses calories.
 
-Calorify permet de chercher un aliment (par nom ou par code-barres), de l'ajouter à son journal du jour, puis de suivre ses calories et ses macronutriments.
+Projet d'école (ESIEA, novembre 2024 à janvier 2025), réalisé à 4. **Lauréat du concours de l'école.**
+**Mon rôle :** la base de données et des pages PHP.
 
-> **Mon rôle :** base de données (schéma SQL, import des données OpenFoodFacts) et pages PHP. Je me suis aidé d'outils d'IA pour une partie du code, que j'ai intégré, testé et corrigé.
+## Ce qu'on peut faire
 
-## Fonctionnalités
+- Créer un compte et se connecter
+- Chercher un aliment par son nom ou son code-barres
+- L'ajouter à un repas et voir ses calories
+- Revoir les jours précédents et calculer son IMC
 
-- Inscription et connexion (mots de passe hachés avec `password_hash` / `password_verify`)
-- Recherche d'aliments par nom ou par code-barres (scanner)
-- Données nutritionnelles issues d'**OpenFoodFacts** (énergie, lipides, glucides, protéines, Nutri-Score)
-- Journal alimentaire par jour et par repas, historique, objectif calorique, calcul de l'IMC
+## Lancer le projet
 
-## Architecture MVC
+Il faut seulement [Docker](https://www.docker.com/products/docker-desktop/).
 
+```bash
+git clone https://github.com/samy-bekhti/calorify.git
+cd calorify
+docker compose up -d --build
 ```
-index.php                 routeur (paramètre ?action=...)
-controllers/              logique : AuthController, ProductController, UserController
-models/                   accès aux données : ProductModel, UserModel (PDO)
-views/                    pages : login, register, searchForm, searchResults, Journal, history, imc...
-database/schema.sql       schéma de la base (users, openfood, meals, journal...)
-```
+
+Ouvrir ensuite **<http://localhost:8091>** et créer un compte.
+
+Pour tout arrêter : `docker compose down`
+
+## Comment c'est rangé
+
+Le code suit le modèle **MVC** : chaque dossier a un seul travail.
+
+| Dossier | Son travail | Comme au restaurant |
+|---|---|---|
+| `views/` | Afficher les pages | La salle |
+| `controllers/` | Recevoir la demande et décider quoi faire | Le serveur |
+| `models/` | Lire et écrire dans la base de données | La cuisine |
+| `database/` | Les tables et les aliments | Le frigo |
 
 ```mermaid
 flowchart LR
-    N[Navigateur] -->|?action=| R[index.php]
-    R --> C[Contrôleurs]
-    C --> M[Modèles PDO]
-    M --> DB[(MySQL)]
-    C --> V[Vues PHP]
-    V --> N
+    U[Utilisateur] --> C[Contrôleur] --> M[Modèle] --> B[(MySQL)]
+    C --> V[Vue] --> U
 ```
 
-## Sécurité
+## La pipeline
 
-- **Requêtes préparées PDO** partout : protection contre l'injection SQL
-- Mots de passe **hachés** (bcrypt via `password_hash`)
-- Pages protégées par vérification de session
+Une pipeline, c'est une suite de contrôles automatiques. À chaque modification du code, GitHub lance ces 5 étapes dans l'ordre.
+**Si une étape échoue, tout s'arrête.**
 
-Points à améliorer : déplacer les identifiants de connexion dans des variables d'environnement, échapper systématiquement l'affichage avec `htmlspecialchars`, ajouter un jeton CSRF sur les formulaires.
+```mermaid
+flowchart LR
+    L[1. Lint] --> T[2. Tests] --> Q[3. Qualité] --> P[4. Paquet] --> D[5. Déploiement]
+```
 
-## Installation (XAMPP)
+| Étape | La question posée | L'outil |
+|---|---|---|
+| **1. Lint** | Y a-t-il une faute dans le code PHP ? | `php -l` |
+| **2. Tests** | Les calculs (IMC, conversions) sont-ils justes ? | PHP |
+| **3. Qualité** | Y a-t-il des bugs ou des failles ? | SonarQube |
+| **4. Paquet** | On met le site dans une image Docker et on la publie | GitHub Registry |
+| **5. Déploiement de test** | On télécharge le paquet et on lance le site : est-ce qu'il répond ? | Docker Compose |
 
-1. Copier le dossier dans `htdocs/calorify`
-2. Dans phpMyAdmin, importer `database/schema.sql`
-3. Ouvrir `http://localhost/calorify/index.php`
+Tout est dans un seul fichier : [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-## Intégration continue
+Le paquet publié : `ghcr.io/samy-bekhti/calorify`
 
-GitHub Actions vérifie la syntaxe de tous les fichiers PHP (`php -l`) à chaque push.
+## La sécurité
 
-## Équipe
+- **Mots de passe hachés** : même en lisant la base de données, on ne peut pas les retrouver directement.
+- **Requêtes préparées** : elles empêchent l'injection SQL, c'est-à-dire glisser une commande dans un champ de recherche.
+- **Pages protégées** : il faut être connecté pour voir son journal.
 
-Projet réalisé à 4 dans le cadre du semestre 2 de l'ESIEA.
+À améliorer : ajouter un jeton contre les faux formulaires (CSRF).
+
+Une partie du code a été écrite avec l'aide d'outils d'IA, puis intégrée, testée et corrigée.

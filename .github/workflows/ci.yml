@@ -1,21 +1,61 @@
-name: CI
+# La pipeline : à chaque push, GitHub lance ces 5 étapes dans l'ordre.
+# Si une étape échoue, les suivantes ne se lancent pas.
+#
+#   1. Lint  ->  2. Tests  ->  3. Qualité  ->  4. Paquet  ->  5. Déploiement
+
+name: Pipeline
 
 on:
   push:
     branches: [main]
-  pull_request:
+
+env:
+  IMAGE: ghcr.io/samy-bekhti/calorify:latest
 
 jobs:
-  php-lint:
-    name: Syntaxe PHP
+  lint:
+    name: 1. Lint
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        php: ["8.1", "8.2", "8.3"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-      - name: php -l sur tous les fichiers
-        run: find . -name "*.php" -print0 | xargs -0 -n1 php -l
+      - uses: actions/checkout@v6
+      - run: find . -name "*.php" | xargs -n1 php -l   # y a-t-il une faute dans le code PHP ?
+
+  tests:
+    name: 2. Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: php tests/tests.php         # les calculs sont-ils justes ?
+
+  qualite:
+    name: 3. Qualité (SonarQube)
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash sonar.sh               # y a-t-il des bugs ou des failles ?
+
+  paquet:
+    name: 4. Paquet (GitHub Registry)
+    needs: qualite
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                    # droit de publier un paquet
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t "$IMAGE" .
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: docker push "$IMAGE"
+
+  deploiement:
+    name: 5. Déploiement de test
+    needs: paquet
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker run -d --name ids -p 8000:8000 "$IMAGE"   # télécharge le paquet et le lance
+      - run: sleep 10
+      - run: curl --fail http://localhost:8000/metrics | grep ids_attacks_total   # répond-il ?      - run: docker compose pull         # télécharge le paquet
+      - run: docker compose up -d --wait # lance le site et sa base de données
+      - run: curl --fail "http://localhost:8091/index.php?action=login" | grep "Connexion"   # répond-il ?

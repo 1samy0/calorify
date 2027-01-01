@@ -1,0 +1,32 @@
+# Lance tout le projet :  docker compose up -d     puis ouvrir http://localhost:8091
+services:
+  site:
+    image: ghcr.io/samy-bekhti/calorify:latest
+    build: .
+    ports:
+      - "127.0.0.1:8091:80"
+    environment:
+      DB_HOST: base
+      DB_USER: calorify
+      DB_PASSWORD: ${DB_PASSWORD:-demo-locale}
+    depends_on:
+      base:
+        condition: service_healthy
+
+  base:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: calorify
+      MYSQL_USER: calorify
+      MYSQL_PASSWORD: ${DB_PASSWORD:-demo-locale}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro   # crée les tables et les aliments
+      - donnees:/var/lib/mysql
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1
+      interval: 5s
+      retries: 30
+
+volumes:
+  donnees:

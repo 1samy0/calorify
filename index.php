@@ -9,10 +9,15 @@ require 'controllers/AuthController.php';
 
 // Connexion à la base de données
 try {
-    $db = new PDO('mysql:host=localhost;dbname=calorify', 'root', '');
+    // Adresse et identifiants de la base : donnés par Docker, sinon ceux de XAMPP par défaut
+    $host = getenv('DB_HOST') ?: 'localhost';
+    $user = getenv('DB_USER') ?: 'root';
+    $password = getenv('DB_PASSWORD') ?: '';
+    $db = new PDO("mysql:host=$host;dbname=calorify;charset=utf8mb4", $user, $password);
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (Exception $e) {
-    die('Erreur : ' . $e->getMessage());
+    error_log($e->getMessage());   // le détail va dans les journaux, pas sur la page
+    die('Erreur : la base de données ne répond pas.');
 }
 
 // Initialisation
