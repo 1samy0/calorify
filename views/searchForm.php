@@ -20,7 +20,9 @@ $user = $loggedIn ? $_SESSION['user'] : null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recherche d'Aliments</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"
+            integrity="sha512-bCsBoYoW6zE0aja5xcIyoCDPfT27+cGr7AOCqelttLVRGay6EKGQbR6wm6SUcUGOMGXJpj+jrIpMS6i80+kZPw=="
+            crossorigin="anonymous"></script>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -93,6 +95,7 @@ $user = $loggedIn ? $_SESSION['user'] : null;
 
 <!-- Formulaire de recherche classique -->
 <form action="index.php?action=searchWithCode" method="POST">
+    <label for="searchQuery">Nom ou code-barres</label>
     <input type="text" name="query" id="searchQuery" placeholder="Rechercher par nom ou code-barres...">
     <button type="submit">Rechercher</button>
 </form>

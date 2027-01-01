@@ -54,8 +54,7 @@ jobs:
     needs: paquet
     runs-on: ubuntu-latest
     steps:
-      - run: docker run -d --name ids -p 8000:8000 "$IMAGE"   # télécharge le paquet et le lance
-      - run: sleep 10
-      - run: curl --fail http://localhost:8000/metrics | grep ids_attacks_total   # répond-il ?      - run: docker compose pull         # télécharge le paquet
+      - uses: actions/checkout@v6
+      - run: docker compose pull         # télécharge le paquet
       - run: docker compose up -d --wait # lance le site et sa base de données
-      - run: curl --fail "http://localhost:8091/index.php?action=login" | grep "Connexion"   # répond-il ?
+      - run: bash tests/essai-site.sh    # crée un compte et cherche une pomme : ça marche ?

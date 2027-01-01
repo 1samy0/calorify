@@ -59,7 +59,7 @@ flowchart LR
 | **2. Tests** | Les calculs (IMC, conversions) sont-ils justes ? | PHP |
 | **3. Qualité** | Y a-t-il des bugs ou des failles ? | SonarQube |
 | **4. Paquet** | On met le site dans une image Docker et on la publie | GitHub Registry |
-| **5. Déploiement de test** | On télécharge le paquet et on lance le site : est-ce qu'il répond ? | Docker Compose |
+| **5. Déploiement de test** | On lance le site, on crée un compte, on cherche une pomme : est-ce que ça marche ? | Docker Compose |
 
 Tout est dans un seul fichier : [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
